@@ -4,19 +4,18 @@
   let {
     task,
     onToggle,
+    disabled = false,
   }: {
     task: Task;
     onToggle?: (task: Task, done: boolean) => void;
+    disabled?: boolean;
   } = $props();
-  // 本地勾选状态：初始取任务状态；仅当 task.status 变化时同步（用户手动勾选不被覆盖）
-  let done = $state(false);
-  $effect(() => {
-    done = task.status === 'done';
-  });
+  const done = $derived(task.status === 'done');
 
-  function handleChange() {
-    const next = !done;
-    done = next; // 乐观更新，父组件负责调用后端 PATCH
+  function handleChange(event: Event) {
+    const input = event.currentTarget as HTMLInputElement;
+    const next = input.checked;
+    input.checked = done;
     onToggle?.(task, next);
   }
 
@@ -28,7 +27,8 @@
 </script>
 
 <label class="task-item" class:done>
-  <input type="checkbox" checked={done} onchange={handleChange} />
+  <input type="checkbox" checked={done} aria-label={task.title}
+    disabled={disabled || !onToggle} onchange={handleChange} />
   <span class="task-title">{task.title}</span>
   {#if meta}<span class="task-meta">{meta}</span>{/if}
   <span class="badge {prioClass}">{prioLabel}</span>
@@ -47,9 +47,10 @@
     transition: background var(--t-fast);
   }
   .task-item:hover { background: var(--c-surface-2); }
-  .task-item input { width: 18px; height: 18px; accent-color: var(--c-primary); cursor: pointer; }
-  .task-title { flex: 1; font-weight: 500; }
-  .task-meta { font-size: var(--fs-micro); color: var(--c-text-3); background: var(--c-bg); padding: 2px 8px; border-radius: 999px; }
+  .task-item input { flex: 0 0 18px; width: 18px; height: 18px; accent-color: var(--c-primary); }
+  .task-title { flex: 1; min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
+  .task-meta { max-width: 34%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-micro); color: var(--c-text-3); background: var(--c-bg); padding: 2px 8px; border-radius: 999px; }
+  .badge { flex-shrink: 0; }
   .done .task-title { text-decoration: line-through; color: var(--c-text-3); }
   .p-high { background: #fee2e2; color: #b91c1c; }
   .p-mid  { background: #fef3c7; color: #b45309; }

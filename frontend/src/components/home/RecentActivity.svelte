@@ -15,7 +15,7 @@
 
 <section class="recent">
   <div class="section-head">
-    <h2 class="section-title">Recent Activity</h2>
+    <h2 class="section-title">最近活动</h2>
     <a class="section-link" href="#/journal">查看日志 →</a>
   </div>
 

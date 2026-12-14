@@ -22,6 +22,7 @@
 <svg
   width={size}
   height={size}
+  viewBox={`0 0 ${size} ${size}`}
   role="img"
   aria-label={`进度 ${clamped}%`}
 >

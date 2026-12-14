@@ -22,7 +22,7 @@
 
   // route 是 $state，模板调用时自动追踪依赖，无需 $derived
   const active = (href: string) =>
-    route === href || (href === '#/' && (route === '' || route === '#'));
+    route === href || (href !== '#/' && route.startsWith(`${href}/`));
 </script>
 
 <header class="header">
@@ -32,26 +32,17 @@
       <span class="logo-text">Miglore OS</span>
     </a>
 
-    <nav class="nav">
+    <nav class="nav" aria-label="主导航">
       {#each NAV as item (item.href)}
         <a
           class="nav-link"
           class:is-active={active(item.href)}
+          aria-current={active(item.href) ? (route === item.href ? 'page' : 'location') : undefined}
           href={item.href}
         >{item.label}</a>
       {/each}
     </nav>
 
-    <div class="header-right">
-      <div class="search" aria-label="搜索（开发中）">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-          <circle cx="11" cy="11" r="7" />
-          <path d="m20 20-3.5-3.5" />
-        </svg>
-        <span>搜索模块</span>
-      </div>
-      <div class="avatar" title="miglore">m</div>
-    </div>
   </div>
 </header>
 
@@ -68,13 +59,14 @@
   .header-inner {
     max-width: var(--page-max);
     margin: 0 auto;
-    height: var(--header-h);
+    min-height: var(--header-h);
     padding: 0 var(--sp-5);
     display: flex;
     align-items: center;
     gap: var(--sp-6);
   }
   .logo {
+    flex: 0 0 auto;
     display: flex;
     align-items: center;
     gap: var(--sp-2);
@@ -100,7 +92,12 @@
     flex: 1;
   }
   .nav-link {
-    padding: 6px 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 4px 12px;
+    white-space: nowrap;
     border-radius: 999px;
     font-size: var(--fs-small);
     font-weight: 500;
@@ -109,38 +106,15 @@
   }
   .nav-link:hover { color: var(--c-text); background: var(--c-surface); }
   .nav-link.is-active { color: var(--c-primary); background: var(--c-primary-soft); font-weight: 600; }
-  .header-right { display: flex; align-items: center; gap: var(--sp-4); }
-  .search {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 14px;
-    border-radius: 999px;
-    background: var(--c-surface);
-    border: 1px solid var(--c-border);
-    color: var(--c-text-3);
-    font-size: var(--fs-micro);
-  }
-  .avatar {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: var(--grad-brand);
-    color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    font-size: var(--fs-small);
-    cursor: pointer;
-  }
-
-  /* 移动端：搜索隐藏，导航可横向滚动 */
-  @media (max-width: 900px) {
-    .header-inner { gap: var(--sp-3); }
-    .search { display: none; }
-    .nav { overflow-x: auto; scrollbar-width: none; }
-    .nav::-webkit-scrollbar { display: none; }
-    .logo-text { display: none; }
+  .nav-link:focus-visible { outline: 2px solid var(--c-primary); outline-offset: -3px; }
+  @media (max-width: 700px) {
+    .header-inner { display: block; padding-top: var(--sp-2); }
+    .nav {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0 var(--sp-1);
+      margin: var(--sp-1) 0;
+    }
+    .nav-link { padding-inline: var(--sp-1); }
   }
 </style>

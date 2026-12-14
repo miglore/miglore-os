@@ -5,13 +5,15 @@
   let {
     tasks,
     onToggle,
+    disabled = false,
   }: {
     tasks: Task[];
     onToggle?: (task: Task, done: boolean) => void;
+    disabled?: boolean;
   } = $props();
 
   const sorted = $derived(
-    [...tasks].sort(
+    tasks.filter((task) => task.status === 'todo' || task.status === 'in_progress').sort(
       (a, b) => b.priority - a.priority || (a.due_date ?? '').localeCompare(b.due_date ?? '')
     )
   );
@@ -19,8 +21,8 @@
 
 <section class="today">
   <div class="section-head">
-    <h2 class="section-title">Today's Tasks</h2>
-    <a class="section-link" href="#/tasks">全部任务 →</a>
+    <h2 class="section-title">今日待办</h2>
+    <span class="count">{sorted.length} 项待完成</span>
   </div>
 
   <div class="task-list">
@@ -28,10 +30,9 @@
       <div class="today-empty">今天已清空 🎉 可以休息或规划明天</div>
     {:else}
       {#each sorted as t (t.id)}
-        <TaskItem task={t} onToggle={onToggle} />
+        <TaskItem task={t} onToggle={onToggle} {disabled} />
       {/each}
     {/if}
-    <button class="add-task">+ 添加任务</button>
   </div>
 </section>
 
@@ -46,14 +47,5 @@
     border: 1px dashed var(--c-border);
     border-radius: var(--r-lg);
   }
-  .add-task {
-    padding: var(--sp-3);
-    border-radius: var(--r-md);
-    border: 1px dashed var(--c-border);
-    color: var(--c-primary);
-    font-weight: 600;
-    font-size: var(--fs-small);
-    transition: background var(--t-fast);
-  }
-  .add-task:hover { background: var(--c-primary-soft); }
+  .count { color: var(--c-text-2); font-size: var(--fs-small); }
 </style>
